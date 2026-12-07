@@ -1418,56 +1418,7 @@ const renderImagenEnLienzo = (img: any) => {
         </div>      )}
 
       <div className="max-w-7xl w-full mx-auto px-4 pt-3">
-        <HistorialDisenos
-          obtenerMiniatura={() => {
-            try {
-              return stageRef.current?.toDataURL({ pixelRatio: 0.45 });
-            } catch {
-              return undefined;
-            }
-          }}
-          obtenerEstadoCompleto={() => ({
-            fondo: colorFondo,
-            textos: cuadrosTexto,
-            figuras: formas,
-            imagenes: imagenes,
-          })}
-          onRestaurarEntrada={(entrada) => {
-            const e: any = entrada;
-            if (!e) return;
-            if (e.fondo !== undefined) setColorFondo(e.fondo);
-            if (e.texturaFondo !== undefined) setTexturaFondo(e.texturaFondo);
-            if (Array.isArray(e.textos)) {
-              setCuadrosTexto(e.textos);
-              const primerTexto = e.textos[0]?.texto;
-              if (primerTexto !== undefined) {
-                setTexto(primerTexto);
-              }
-            }
-            setFormas(Array.isArray(e.figuras) ? e.figuras : []);
-            if (Array.isArray(e.capas)) setCapas(e.capas);
-            if (Array.isArray(e.imagenes)) {
-              const imgsReconstruidas = e.imagenes
-                .filter((img: any) => img && (img.src || img.image?.src))
-                .map((img: any) => {
-                  const srcFinal = img.src || img.image?.src;
-                  const htmlImg = new window.Image();
-                  htmlImg.crossOrigin = "anonymous";
-                  htmlImg.src = srcFinal;
-                  return {
-                    ...img,
-                    src: srcFinal,
-                    image: htmlImg,
-                  };
-                });
-              setImagenes(imgsReconstruidas);
-            } else {
-              setImagenes([]);
-            }
-            setSeleccionadoId(null);
-            window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-          }}
-        />
+{/* HistorialDisenos oculto a petición */}
       </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-7xl w-full mx-auto">
