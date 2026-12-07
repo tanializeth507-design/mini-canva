@@ -896,17 +896,46 @@ export default function Editor() {
 
   const guardarDiseño = () => {
     setMensajeGuardado("Guardando...");
+    let miniatura = "";
+    try {
+      miniatura = stageRef.current?.toDataURL({ pixelRatio: 0.4 }) || "";
+    } catch {
+      miniatura = "";
+    }
+
+    const imagenesSerializadas = Array.isArray(imagenes)
+      ? imagenes
+          .map((img: any) => {
+            const srcFinal = img?.src || img?.image?.src || "";
+            if (!srcFinal) return null;
+            const copia = { ...img };
+            delete copia.image;
+            return {
+              ...copia,
+              src: srcFinal,
+            };
+          })
+          .filter(Boolean)
+      : [];
+
+    const cuadrosTextoSerializados = Array.isArray(cuadrosTexto)
+      ? cuadrosTexto.map((ct: any) => ({ ...ct }))
+      : [];
+
     const diseño = {
       id: Date.now() + Math.floor(Math.random() * 1000),
       nombre: `Cartel ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       })}`,
+      miniatura,
       texto,
       colorTexto,
       tamanoTexto,
       fuenteTexto,
       textoPos,
+      cuadrosTexto: cuadrosTextoSerializados,
+      imagenes: imagenesSerializadas,
       usarDegradado,
       colorDegradado1,
       colorDegradado2,
@@ -917,22 +946,31 @@ export default function Editor() {
       sombraOpacidad,
       colorFondo,
       texturaFondo,
-      formas: formas.map((f) => ({
-        ...f,
-        points: Array.isArray(f.points) ? [...f.points] : undefined,
-      })),
-      capas: [...capas],
+      formas: Array.isArray(formas)
+        ? formas.map((f: any) => ({
+            ...f,
+            points: Array.isArray(f.points) ? [...f.points] : undefined,
+          }))
+        : [],
+      capas: Array.isArray(capas) ? [...capas] : [{ id: 999, tipo: "texto" }],
     };
 
-    const guardados = JSON.parse(localStorage.getItem("misDiseños") || "[]");
-    const actualizados = [diseño, ...guardados];
-    localStorage.setItem("misDiseños", JSON.stringify(actualizados));
-    setDisenosGuardados(actualizados);
-
-    setTimeout(() => {
-      setMensajeGuardado("¡Guardado en tu navegador! ✅");
-      setTimeout(() => setMensajeGuardado(""), 2000);
-    }, 400);
+    try {
+      const actualizados = [diseño, ...(Array.isArray(disenosGuardados) ? disenosGuardados : [])];
+      try {
+        localStorage.setItem("misDiseños", JSON.stringify(actualizados));
+        setDisenosGuardados(actualizados);
+        setMensajeGuardado("¡Diseño guardado con textos e imágenes!");
+      } catch {
+        const sinMiniatura = actualizados.map((item: any) => ({ ...item, miniatura: "" }));
+        localStorage.setItem("misDiseños", JSON.stringify(sinMiniatura));
+        setDisenosGuardados(sinMiniatura);
+        setMensajeGuardado("Guardado (sin miniatura por espacio en navegador).");
+      }
+    } catch {
+      setMensajeGuardado("No se pudo guardar: espacio lleno en el navegador.");
+    }
+    setTimeout(() => setMensajeGuardado(""), 3000);
   };
 
   const cargarDiseñoGuardado = (diseno: any) => {
@@ -942,6 +980,9 @@ export default function Editor() {
     setTamanoTexto(diseno.tamanoTexto ?? 40);
     setFuenteTexto(diseno.fuenteTexto ?? "Arial");
     setTextoPos(diseno.textoPos ?? { x: 100, y: 300 });
+    if (Array.isArray(diseno.cuadrosTexto)) {
+      setCuadrosTexto(diseno.cuadrosTexto.map((ct: any) => ({ ...ct })));
+    }
     setUsarDegradado(Boolean(diseno.usarDegradado));
     setColorDegradado1(diseno.colorDegradado1 ?? "#FF007F");
     setColorDegradado2(diseno.colorDegradado2 ?? "#00F0FF");
@@ -954,6 +995,29 @@ export default function Editor() {
     setTexturaFondo(diseno.texturaFondo ?? "none");
     setFormas(Array.isArray(diseno.formas) ? diseno.formas : []);
     setCapas(Array.isArray(diseno.capas) ? diseno.capas : [{ id: 999, tipo: "texto" }]);
+
+    if (Array.isArray(diseno.imagenes)) {
+      const reconstruidas = diseno.imagenes
+        .filter((img: any) => img && (img.src || img.image?.src))
+        .map((img: any) => {
+          const srcFinal = img.src || img.image?.src;
+          const htmlImg = new window.Image();
+          htmlImg.crossOrigin = "anonymous";
+          htmlImg.onload = () => {
+            stageRef.current?.getLayer()?.batchDraw();
+          };
+          htmlImg.src = srcFinal;
+          return {
+            ...img,
+            src: srcFinal,
+            image: htmlImg,
+          };
+        });
+      setImagenes(reconstruidas);
+    } else {
+      setImagenes([]);
+    }
+
     setSeleccionadoId(null);
     setMostrarDisenos(false);
   };
