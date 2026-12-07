@@ -1433,11 +1433,39 @@ const renderImagenEnLienzo = (img: any) => {
             imagenes: imagenes,
           })}
           onRestaurarEntrada={(entrada) => {
-            if (entrada.fondo !== undefined) setColorFondo(entrada.fondo);
-            setCuadrosTexto(entrada.textos || []);
-            setFormas(entrada.figuras || []);
-            setImagenes(entrada.imagenes || []);
+            const e: any = entrada;
+            if (!e) return;
+            if (e.fondo !== undefined) setColorFondo(e.fondo);
+            if (e.texturaFondo !== undefined) setTexturaFondo(e.texturaFondo);
+            if (Array.isArray(e.textos)) {
+              setCuadrosTexto(e.textos);
+              const primerTexto = e.textos[0]?.texto;
+              if (primerTexto !== undefined) {
+                setTexto(primerTexto);
+              }
+            }
+            setFormas(Array.isArray(e.figuras) ? e.figuras : []);
+            if (Array.isArray(e.capas)) setCapas(e.capas);
+            if (Array.isArray(e.imagenes)) {
+              const imgsReconstruidas = e.imagenes
+                .filter((img: any) => img && (img.src || img.image?.src))
+                .map((img: any) => {
+                  const srcFinal = img.src || img.image?.src;
+                  const htmlImg = new window.Image();
+                  htmlImg.crossOrigin = "anonymous";
+                  htmlImg.src = srcFinal;
+                  return {
+                    ...img,
+                    src: srcFinal,
+                    image: htmlImg,
+                  };
+                });
+              setImagenes(imgsReconstruidas);
+            } else {
+              setImagenes([]);
+            }
             setSeleccionadoId(null);
+            window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
           }}
         />
       </div>
