@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { HistorialDisenos } from "../components/HistorialDisenos";
 import {
   Stage,
   Layer,
@@ -1392,8 +1393,25 @@ const renderImagenEnLienzo = (img: any) => {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>      )}
+
+      <div className="max-w-7xl w-full mx-auto px-4 pt-3">
+        <HistorialDisenos
+          obtenerEstadoCompleto={() => ({
+            fondo: colorFondo,
+            textos: cuadrosTexto,
+            figuras: formas,
+            imagenes: imagenes,
+          })}
+          onRestaurarEntrada={(entrada) => {
+            if (entrada.fondo !== undefined) setColorFondo(entrada.fondo);
+            setCuadrosTexto(entrada.textos || []);
+            setFormas(entrada.figuras || []);
+            setImagenes(entrada.imagenes || []);
+            setSeleccionadoId(null);
+          }}
+        />
+      </div>
 
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-7xl w-full mx-auto">
         <aside className="lg:col-span-4 bg-slate-800 border border-slate-700 rounded-xl p-4 space-y-5 overflow-y-auto max-h-[85vh]">
@@ -2304,6 +2322,7 @@ const renderImagenEnLienzo = (img: any) => {
     </div>
   );
 }
+
 
 
 
