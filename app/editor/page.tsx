@@ -1362,31 +1362,53 @@ const renderImagenEnLienzo = (img: any) => {
                 Aún no has guardado carteles aquí. Pulsa "Guardar" para conservar un borrador editable.
               </p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[28rem] overflow-y-auto pr-1">
                 {disenosGuardados.map((d) => (
                   <div
                     key={d.id}
-                    className="bg-slate-900 border border-slate-700 rounded-lg p-2.5 flex items-center justify-between gap-2"
+                    className="group bg-slate-900 border border-slate-700 hover:border-purple-400 rounded-lg overflow-hidden flex flex-col justify-between transition"
                   >
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold truncate">{d.nombre || "Cartel sin nombre"}</p>
-                      <p className="text-[11px] text-slate-400 truncate">Texto: "{d.texto || ""}"</p>
+                    <div
+                      onClick={() => cargarDiseñoGuardado(d)}
+                      className="cursor-pointer bg-slate-950 aspect-[3/4] w-full flex items-center justify-center overflow-hidden"
+                      title="Clic para abrir esta plantilla"
+                    >
+                      {d.miniatura ? (
+                        <img
+                          src={d.miniatura}
+                          alt={d.nombre || "Cartel sin nombre"}
+                          className="w-full h-full object-contain group-hover:scale-[1.02] transition"
+                        />
+                      ) : (
+                        <div
+                          className="w-full h-full flex items-center justify-center p-2 text-center text-[11px] text-slate-300"
+                          style={{ backgroundColor: d.colorFondo || "#1e293b" }}
+                        >
+                          <span>{d.texto || "Cartel sin nombre"}</span>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => cargarDiseñoGuardado(d)}
-                        className="bg-purple-600 hover:bg-purple-500 text-xs px-2.5 py-1 rounded"
-                      >
-                        Abrir
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => eliminarDisenoGuardado(d.id)}
-                        className="bg-rose-700/80 hover:bg-rose-600 text-xs px-2 py-1 rounded"
-                      >
-                        ✕
-                      </button>
+                    <div className="p-2 flex flex-col gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold truncate">{d.nombre || "Cartel sin nombre"}</p>
+                        <p className="text-[11px] text-slate-400 truncate">Texto: "{d.texto || ""}"</p>
+                      </div>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => cargarDiseñoGuardado(d)}
+                          className="flex-1 bg-purple-600 hover:bg-purple-500 text-xs px-2.5 py-1 rounded font-medium"
+                        >
+                          Abrir
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => eliminarDisenoGuardado(d.id)}
+                          className="bg-rose-700/80 hover:bg-rose-600 text-xs px-2 py-1 rounded"
+                        >
+                          ✕
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}

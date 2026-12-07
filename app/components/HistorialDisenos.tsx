@@ -218,12 +218,12 @@ export function HistorialDisenos({
           {historial.map((item) => (
             <div
               key={item.id}
-              className="group rounded-lg bg-slate-800 border border-slate-700 overflow-hidden flex flex-col justify-between text-xs hover:border-pink-400 transition"
+              className="group rounded-lg bg-slate-800 border border-slate-700 hover:border-pink-400 overflow-hidden flex flex-col justify-between text-xs transition"
             >
               <div
                 onClick={() => onRestaurarEntrada(item)}
-                className="cursor-pointer bg-slate-950 aspect-[3/4] w-full flex items-center justify-center overflow-hidden relative"
-                title="Clic para cargar este diseño en el lienzo"
+                className="cursor-pointer bg-slate-950 aspect-[3/4] w-full flex items-center justify-center overflow-hidden"
+                title="Clic para cargar todo este diseño en el lienzo"
               >
                 {item.miniatura ? (
                   <img
@@ -240,6 +240,7 @@ export function HistorialDisenos({
                   </div>
                 )}
               </div>
+
               <div className="p-2 flex flex-col gap-2">
                 <div className="min-w-0">
                   <div className="font-semibold truncate">{item.titulo}</div>
@@ -248,21 +249,22 @@ export function HistorialDisenos({
                   </div>
                 </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onRestaurarEntrada(item)}
-                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-medium"
-                >
-                  Cargar todo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => borrarEntrada(item.id)}
-                  className="px-2 py-1 rounded bg-rose-700 hover:bg-rose-600"
-                >
-                  X
-                </button>
+                <div className="flex items-center justify-between gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onRestaurarEntrada(item)}
+                    className="flex-1 px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-medium text-[11px]"
+                  >
+                    Cargar todo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => borrarEntrada(item.id)}
+                    className="px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-[11px]"
+                  >
+                    X
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -271,4 +273,3 @@ export function HistorialDisenos({
     </div>
   );
 }
-
