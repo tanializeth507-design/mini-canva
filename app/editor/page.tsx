@@ -1397,6 +1397,13 @@ const renderImagenEnLienzo = (img: any) => {
 
       <div className="max-w-7xl w-full mx-auto px-4 pt-3">
         <HistorialDisenos
+          obtenerMiniatura={() => {
+            try {
+              return stageRef.current?.toDataURL({ pixelRatio: 0.45 });
+            } catch {
+              return undefined;
+            }
+          }}
           obtenerEstadoCompleto={() => ({
             fondo: colorFondo,
             textos: cuadrosTexto,
@@ -2322,6 +2329,7 @@ const renderImagenEnLienzo = (img: any) => {
     </div>
   );
 }
+
 
 
 

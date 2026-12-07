@@ -13,6 +13,7 @@ export interface ElementoImagenHistorial {
 }
 
 export interface EntradaHistorial {
+  miniatura?: string;
   id: string;
   titulo: string;
   fecha: string;
@@ -68,13 +69,15 @@ export function urlImagenABase64Seguro(url: string): Promise<string> {
 }
 
 interface HistorialProps {
-  obtenerEstadoCompleto: () => Omit<EntradaHistorial, "id" | "fecha" | "titulo">;
+  obtenerEstadoCompleto: () => Omit<EntradaHistorial, "id" | "fecha" | "titulo" | "miniatura">;
+  obtenerMiniatura?: () => string | undefined;
   onRestaurarEntrada: (entrada: EntradaHistorial) => void;
   senalAutoGuardado?: number; // Incrementa este número cuando cambie algo para guardar en historial
 }
 
 export function HistorialDisenos({
   obtenerEstadoCompleto,
+  obtenerMiniatura,
   onRestaurarEntrada,
   senalAutoGuardado = 0,
 }: HistorialProps) {
@@ -126,7 +129,15 @@ export function HistorialDisenos({
       }))
     );
 
+    let miniatura: string | undefined;
+    try {
+      miniatura = obtenerMiniatura?.();
+    } catch {
+      miniatura = undefined;
+    }
+
     const nuevaEntrada: EntradaHistorial = {
+      miniatura,
       id: crypto.randomUUID(),
       titulo:
         (tituloPersonalizado ?? nombreEntrada).trim() ||
@@ -203,19 +214,39 @@ export function HistorialDisenos({
           Aún no hay registros en el historial. Agrega tus textos, figuras o imágenes y pulsa “Guardar en historial”.
         </p>
       ) : (
-        <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[28rem] overflow-y-auto pr-1">
           {historial.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 p-2.5 rounded bg-slate-800 border border-slate-700 text-xs"
+              className="group rounded-lg bg-slate-800 border border-slate-700 overflow-hidden flex flex-col justify-between text-xs hover:border-pink-400 transition"
             >
-              <div className="min-w-0">
-                <div className="font-semibold truncate">{item.titulo}</div>
-                <div className="text-[11px] text-slate-400">
-                  {item.fecha} · {item.imagenes.length} imagen(es) ·{" "}
-                  {item.textos.length} texto(s) · {item.figuras.length} figura(s)
-                </div>
+              <div
+                onClick={() => onRestaurarEntrada(item)}
+                className="cursor-pointer bg-slate-950 aspect-[3/4] w-full flex items-center justify-center overflow-hidden relative"
+                title="Clic para cargar este diseño en el lienzo"
+              >
+                {item.miniatura ? (
+                  <img
+                    src={item.miniatura}
+                    alt={item.titulo}
+                    className="w-full h-full object-contain group-hover:scale-[1.02] transition"
+                  />
+                ) : (
+                  <div
+                    className="w-full h-full flex items-center justify-center p-2 text-center text-[11px] text-slate-300"
+                    style={{ backgroundColor: item.fondo || "#1e293b" }}
+                  >
+                    <span>Sin vista previa</span>
+                  </div>
+                )}
               </div>
+              <div className="p-2 flex flex-col gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold truncate">{item.titulo}</div>
+                  <div className="text-[10px] text-slate-400 truncate">
+                    {item.fecha} · {item.imagenes.length} img · {item.textos.length} txt · {item.figuras.length} fig
+                  </div>
+                </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -240,3 +271,4 @@ export function HistorialDisenos({
     </div>
   );
 }
+
