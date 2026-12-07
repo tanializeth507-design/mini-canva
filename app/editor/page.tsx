@@ -1371,7 +1371,7 @@ const renderImagenEnLienzo = (img: any) => {
                     <div
                       onClick={() => cargarDiseñoGuardado(d)}
                       className="cursor-pointer bg-slate-950 aspect-[3/4] w-full flex items-center justify-center overflow-hidden"
-                      title="Clic para abrir esta plantilla"
+                      title="Clic para abrir este diseño"
                     >
                       {d.miniatura ? (
                         <img
